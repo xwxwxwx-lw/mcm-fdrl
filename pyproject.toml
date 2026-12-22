@@ -1,0 +1,10 @@
+[project]
+name = "mcmfdrl"
+version = "0.1.0"
+description = "Reproduction of MCM-FDRL (IEEE TMC 2025): multi-agent vehicular task offloading via federated DRL"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

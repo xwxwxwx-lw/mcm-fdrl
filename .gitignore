@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+results/
+figures/
+*.png
+!docs/**/*.png
+_tmp/
+data/raw/
+data/processed/

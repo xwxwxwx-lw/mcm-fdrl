@@ -1,0 +1,62 @@
+# MCM-FDRL 复现配置，默认取值来自论文 V-A 节 "Simulation Settings"
+data:
+  source: synthetic_uniform    # synthetic_uniform | shanghai
+  processed_dir: data/processed
+  scenario_id: null            # 例如 "1000-03"，留空时按边长、N、M 精确匹配
+  time: "2007-02-20 23:00:00"
+  window_minutes: 10           # 中心时间前后各 10 分钟，含端点
+  bounds: [120.8, 122.2, 30.6, 31.9]  # 经度下限、上限、纬度下限、上限
+  grid_step_m: 250
+
+scenarios:
+  connected_edges: 3            # c: 每辆车连接的边数
+  seed: 2025
+  areas:
+    - {name: "1000", size_m: 1000, n_edges: 4,  m_vehicles: 20, repeats: 5}
+    - {name: "1500", size_m: 1500, n_edges: 9,  m_vehicles: 45, repeats: 5}
+    - {name: "2000", size_m: 2000, n_edges: 16, m_vehicles: 80, repeats: 5}
+
+tasks:
+  arrival_rate: 0.7             # lambda_i, task/s
+  input_bits: [10000000, 20000000]   # b_i ~ U(10, 20) Mbit
+  cycles_per_bit: 100           # s_i, cycle/bit
+  adjustment_ratio: 0.04        # vartheta = 0.04 * lambda_i
+
+vehicles:
+  cpu_hz: [1000000000, 2000000000]   # f_v in 1~2 GHz
+
+edges:
+  processors: 4                 # n: 每边 4 个同构处理器
+  cpu_hz_per_processor: [2500000000, 5000000000]
+
+channel:
+  bandwidth_hz: 1000000         # B = 1 MHz
+  tx_power_dbm: 30              # P = 30 dBm
+  path_loss_exponent: 4         # alpha
+  noise_dbm: -100               # sigma^2 = -100 dBm
+
+density:
+  radius_m: 500                 # D: 统计车辆密度的圆半径
+
+dqn:
+  hidden: [128, 128]            # 两个隐藏层，各 128 神经元，ReLU
+  replay_capacity: 100000
+  batch_size: 32
+  gamma: 0.99
+  lr: 0.0005                    # Adam
+  huber_delta: 1.0
+  target_sync_steps: 200
+  epsilon: {start: 1.0, end: 0.05, decay_steps: 10000}
+
+training:
+  episodes: 7200
+  steps_per_episode: 25
+  federation_every: 10          # K: 每 10 个 episode 聚合一次
+  seeds: 5
+
+runtime:
+  threshold_tau: 0.03           # Q 值全低于 tau 即认为找到局部方案
+  max_iterations: 100
+
+# 式 (11) 的口径：fraction 表示按 o_ij/lambda_i 加权；paper_literal 表示原文直译的 o_ij * t
+response_time_mode: fraction
